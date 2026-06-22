@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>מערכת נוכחות · מחלקת הרדמה</title>
+    <style>
+      :root {
+        --ink: #eef2f9;
+        --ink2: rgba(238, 242, 249, 0.66);
+        --ink3: rgba(238, 242, 249, 0.4);
+        --glass: rgba(255, 255, 255, 0.07);
+        --glass2: rgba(255, 255, 255, 0.045);
+        --stroke: rgba(255, 255, 255, 0.14);
+        --stroke2: rgba(255, 255, 255, 0.08);
+        --green: #34d399;
+        --amber: #fbbf24;
+        --blue: #60a5fa;
+        --red: #f87171;
+        --violet: #a78bfa;
+        --pink: #f472b6;
+        --teal: #2dd4bf;
+        --radius: 22px;
+        --radius-sm: 14px;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, "SF Pro Display", "Segoe UI", "Heebo", Arial, sans-serif;
+        color: var(--ink);
+        min-height: 100vh;
+        overflow-x: hidden;
+        background: #0b1020;
+        -webkit-text-size-adjust: 100%;
+      }
+      .bg {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background:
+          radial-gradient(60% 55% at 78% 12%, rgba(45, 212, 191, 0.2), transparent 60%),
+          radial-gradient(55% 50% at 12% 18%, rgba(167, 139, 250, 0.22), transparent 60%),
+          radial-gradient(70% 60% at 50% 110%, rgba(96, 165, 250, 0.18), transparent 60%),
+          linear-gradient(160deg, #0d1224 0%, #0b0f1f 50%, #0a0d1a 100%);
+      }
+      .bg::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.5;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 46px 46px;
+        -webkit-mask: linear-gradient(#000, transparent 70%);
+        mask: linear-gradient(#000, transparent 70%);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: max(18px, env(safe-area-inset-top)) 18px 60px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+      .logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        background: linear-gradient(150deg, var(--teal), var(--blue));
+        box-shadow: 0 6px 20px rgba(45, 212, 191, 0.35);
+      }
+      .logo svg {
+        width: 20px;
+        height: 20px;
+        stroke: #06121f;
+        stroke-width: 2.2;
+        fill: none;
+      }
+      .demo-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 8px;
+        background: rgba(251, 191, 36, 0.18);
+        color: #fcd577;
+      }
+      .date {
+        font-size: 13.5px;
+        color: var(--ink2);
+      }
+
+      .glass {
+        background: var(--glass);
+        -webkit-backdrop-filter: blur(24px) saturate(150%);
+        backdrop-filter: blur(24px) saturate(150%);
+        border: 1px solid var(--stroke);
+        border-radius: var(--radius);
+        box-shadow:
+          0 10px 36px rgba(0, 0, 0, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+
+      .seg {
+        display: inline-flex;
+        padding: 5px;
+        gap: 4px;
+        border-radius: 16px;
+      }
+      .seg button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--ink2);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.22s;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+      }
+      .seg button.active {
+        color: #06121f;
+        background: linear-gradient(150deg, #eef2f9, #cdd6e6);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      }
+      .seg .dot {
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 9px;
+        background: var(--amber);
+        color: #3a2a00;
+        font-size: 11px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .seg button.active .dot {
+        background: #3a2a00;
+        color: var(--amber);
+      }
+
+      .hint {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--ink2);
+        padding: 11px 16px;
+        margin-bottom: 18px;
+        border-radius: 16px;
+        background: var(--glass2);
+        border: 1px solid var(--stroke2);
+      }
+      .hint b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .hint .x {
+        margin-inline-start: auto;
+        cursor: pointer;
+        color: var(--ink3);
+        font-size: 20px;
+        line-height: 1;
+        padding: 0 4px;
+      }
+
+      section[hidden] {
+        display: none;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+      }
+      .kpis {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        margin-bottom: 14px;
+      }
+      .kpi {
+        padding: 17px 18px;
+      }
+      .kpi.click {
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .kpi.click:active {
+        transform: scale(0.98);
+      }
+      .kpi .lab {
+        font-size: 13px;
+        color: var(--ink2);
+        margin-bottom: 9px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .kpi .num {
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.5px;
+      }
+      .two {
+        grid-template-columns: 1.15fr 0.85fr;
+        margin-bottom: 14px;
+      }
+      .panel {
+        padding: 20px;
+      }
+      .panel h3 {
+        margin: 0 0 16px;
+        font-size: 15.5px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .panel h3 .sub {
+        font-size: 12.5px;
+        color: var(--ink3);
+        font-weight: 500;
+      }
+
+      .bar {
+        margin-bottom: 13px;
+      }
+      .bar:last-child {
+        margin-bottom: 0;
+      }
+      .bar .top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13.5px;
+        margin-bottom: 6px;
+      }
+      .bar .top .v {
+        color: var(--ink2);
+      }
+      .track {
+        height: 9px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.07);
+        overflow: hidden;
+        display: flex;
+        justify-content: flex-start;
+      }
+      .fill {
+        height: 100%;
+        border-radius: 7px;
+        background: linear-gradient(90deg, var(--blue), var(--teal));
+        transition: width 0.7s cubic-bezier(0.4, 1.3, 0.5, 1);
+      }
+      .fill.g {
+        background: linear-gradient(90deg, var(--teal), var(--green));
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 4px;
+      }
+      .chip {
+        font-size: 12.5px;
+        padding: 8px 14px;
+        border-radius: 11px;
+        cursor: pointer;
+        color: var(--ink2);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--stroke2);
+        transition: 0.18s;
+      }
+      .chip:active {
+        color: var(--ink);
+      }
+      .chip.on {
+        color: #06121f;
+        background: var(--ink);
+        border-color: transparent;
+        font-weight: 600;
+      }
+
+      .fc {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 96px;
+        padding-top: 6px;
+      }
+      .fc .col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+      }
+      .fc .stk {
+        width: 100%;
+        max-width: 34px;
+        border-radius: 7px 7px 4px 4px;
+        background: linear-gradient(180deg, var(--violet), rgba(96, 165, 250, 0.35));
+        transition: height 0.7s;
+      }
+      .fc .d {
+        font-size: 11.5px;
+        color: var(--ink3);
+      }
+      .fc .n {
+        font-size: 11.5px;
+        color: var(--ink2);
+      }
+
+      .arow {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--stroke2);
+        flex-wrap: wrap;
+      }
+      .arow:last-child {
+        border-bottom: 0;
+      }
+      .nm {
+        font-weight: 600;
+        min-width: 78px;
+      }
+      .meta {
+        color: var(--ink2);
+        font-size: 12.5px;
+        flex: 1;
+        min-width: 90px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: 10px;
+        white-space: nowrap;
+      }
+      .t-info {
+        background: rgba(96, 165, 250, 0.16);
+        color: #9cc4fb;
+      }
+      .t-danger {
+        background: rgba(248, 113, 113, 0.16);
+        color: #fcaaaa;
+      }
+      .t-warning {
+        background: rgba(251, 191, 36, 0.16);
+        color: #fcd577;
+      }
+      .t-success {
+        background: rgba(52, 211, 153, 0.16);
+        color: #86e9c4;
+      }
+      .t-violet {
+        background: rgba(167, 139, 250, 0.16);
+        color: #c7b6fb;
+      }
+      .t-pink {
+        background: rgba(244, 114, 182, 0.16);
+        color: #f7a8d0;
+      }
+
+      .req {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px 4px;
+        border-bottom: 1px solid var(--stroke2);
+        flex-wrap: wrap;
+      }
+      .req:last-child {
+        border-bottom: 0;
+      }
+      .av {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 14px;
+        background: linear-gradient(150deg, rgba(167, 139, 250, 0.5), rgba(96, 165, 250, 0.4));
+        color: #fff;
+        flex: none;
+      }
+      .req .info {
+        flex: 1;
+        min-width: 120px;
+      }
+      .req .info .l1 {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .req .info .l2 {
+        font-size: 12.5px;
+        color: var(--ink2);
+        margin-top: 2px;
+      }
+      .act {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        appearance: none;
+        border: 1px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 10px 15px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.18s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 42px;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn.ok {
+        background: linear-gradient(150deg, var(--green), var(--teal));
+        color: #06241b;
+        border-color: transparent;
+      }
+      .btn.no {
+        color: #fcaaaa;
+      }
+      .btn.primary {
+        background: linear-gradient(150deg, var(--teal), var(--blue));
+        color: #06121f;
+        border-color: transparent;
+        width: 100%;
+        justify-content: center;
+        padding: 14px;
+        font-size: 15px;
+      }
+      .btn svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        fill: none;
+      }
+      .empty {
+        text-align: center;
+        color: var(--ink3);
+        font-size: 13.5px;
+        padding: 26px 0;
+      }
+
+      .phone {
+        max-width: 390px;
+        margin: 0 auto;
+        border-radius: 38px;
+        padding: 14px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+        border: 1px solid var(--stroke);
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+      }
+      .screen {
+        border-radius: 26px;
+        background: rgba(10, 14, 28, 0.55);
+        padding: 20px 17px;
+        border: 1px solid var(--stroke2);
+      }
+      .hello {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+      .sub2 {
+        font-size: 13px;
+        color: var(--ink2);
+        margin-bottom: 16px;
+      }
+      .status-card {
+        padding: 15px 16px;
+        border-radius: 16px;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.25);
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 18px;
+      }
+      .status-card .ring {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(52, 211, 153, 0.2);
+        flex: none;
+      }
+      .status-card .ring svg {
+        width: 18px;
+        height: 18px;
+        stroke: var(--green);
+        stroke-width: 2.6;
+        fill: none;
+      }
+      label.fl {
+        display: block;
+        font-size: 13px;
+        color: var(--ink2);
+        margin: 13px 0 6px;
+      }
+      select,
+      input[type="text"] {
+        width: 100%;
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--stroke);
+        border-radius: 12px;
+        padding: 12px 13px;
+        outline: none;
+      }
+      select option {
+        color: #000;
+      }
+      .dates {
+        display: flex;
+        gap: 9px;
+      }
+      .dates > div {
+        flex: 1;
+      }
+      .mine {
+        margin-top: 18px;
+      }
+      .mine .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--stroke2);
+        font-size: 13px;
+      }
+      .mine .row:last-child {
+        border-bottom: 0;
+      }
+
+      #toast {
+        position: fixed;
+        inset-block-end: 26px;
+        inset-inline: 0;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 50;
+        padding: 0 16px;
+      }
+      #toast .t {
+        background: rgba(20, 26, 44, 0.94);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--stroke);
+        color: var(--ink);
+        padding: 13px 22px;
+        border-radius: 15px;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        transform: translateY(14px);
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: center;
+      }
+      #toast .t.show {
+        opacity: 1;
+        transform: none;
+      }
+      #toast .t svg {
+        width: 17px;
+        height: 17px;
+        stroke: var(--green);
+        stroke-width: 2.6;
+        fill: none;
+        flex: none;
+      }
+      .pulse {
+        animation: pulse 0.8s ease;
+      }
+      @keyframes pulse {
+        0% {
+          color: var(--amber);
+        }
+        50% {
+          color: #fff;
+          text-shadow: 0 0 22px var(--amber);
+        }
+        100% {
+        }
+      }
+
+      @media (max-width: 760px) {
+        .two {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 640px) {
+        .wrap {
+          padding: max(14px, env(safe-area-inset-top)) 13px 50px;
+        }
+        header {
+          gap: 11px;
+        }
+        .brand {
+          font-size: 15.5px;
+          width: 100%;
+        }
+        .seg {
+          width: 100%;
+        }
+        .seg button {
+          flex: 1;
+          padding: 11px 6px;
+          font-size: 13.5px;
+        }
+        .date {
+          display: none;
+        }
+        .kpis {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+        .kpi {
+          padding: 15px 16px;
+        }
+        .kpi .num {
+          font-size: 28px;
+        }
+        .kpi .lab {
+          font-size: 12.5px;
+          margin-bottom: 7px;
+        }
+        .panel {
+          padding: 17px 16px;
+        }
+        .hint {
+          font-size: 12.5px;
+          padding: 11px 13px;
+        }
+        .phone {
+          max-width: 100%;
+          padding: 0;
+          border: 0;
+          background: none;
+          box-shadow: none;
+        }
+        .screen {
+          border-radius: 20px;
+          padding: 18px 15px;
+        }
+        .act .btn {
+          padding: 10px 13px;
+        }
+      }
+      @media (max-width: 380px) {
+        .kpis {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg"></div>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <span class="logo"
+            ><svg viewBox="0 0 24 24">
+              <path d="M4 7h16M4 12h16M4 17h10" />
+              <circle cx="18.5" cy="17" r="2.4" /></svg
+          ></span>
+          מחלקת הרדמה · מערכת נוכחות
+          <span class="demo-badge">הדגמה</span>
+        </div>
+        <div class="seg glass" id="seg">
+          <button data-v="manager" class="active">מנהל</button>
+          <button data-v="secretary">מזכירות <span class="dot" id="segDot">3</span></button>
+          <button data-v="doctor">רופא</button>
+        </div>
+        <div class="date">יום שני · 22.6.2026</div>
+      </header>
+
+      <div class="hint glass" id="hint">
+        <span>💡</span>
+        <span
+          ><b>הדגמה ב‑3 לחיצות:</b> עברו ל<b>רופא</b> ושִלחו בקשה ← אשרו ב<b>מזכירות</b> ← חזרו ל<b>מנהל</b> וראו את
+          המספרים משתנים בזמן אמת.</span
+        >
+        <span class="x" onclick="document.getElementById('hint').remove()">×</span>
+      </div>
+
+      <section id="manager">
+        <div class="grid kpis">
+          <div class="kpi glass">
+            <div class="lab">נוכחים היום</div>
+            <div class="num" style="color: var(--green)" id="kPresent">78</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lab">חסרים היום</div>
+            <div class="num" style="color: var(--amber)" id="kAbsent">32</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lab">סה״כ רופאים</div>
+            <div class="num">110</div>
+          </div>
+          <div class="kpi glass">
+            <div class="lab">אחוז נוכחות</div>
+            <div class="num" id="kPct">71%</div>
+          </div>
+          <div class="kpi glass click" onclick="go('secretary')">
+            <div class="lab">בקשות ממתינות</div>
+            <div class="num" style="color: var(--blue)" id="kPend">3</div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="panel glass">
+            <h3>סיבות היעדרות <span class="sub" id="absSub">32 רופאים</span></h3>
+            <div id="reasons"></div>
+          </div>
+          <div class="panel glass">
+            <h3>נוכחות לפי קבוצה</h3>
+            <div id="cutBars"></div>
+            <div class="chips" id="cutChips"></div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="panel glass">
+            <h3>תחזית 7 ימים <span class="sub">חסרים צפויים</span></h3>
+            <div class="fc" id="forecast"></div>
+          </div>
+          <div class="panel glass">
+            <h3>חסרים היום <span class="sub" id="absCount">6 מתוך 32</span></h3>
+            <div id="absTable"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="secretary" hidden>
+        <div class="grid two">
+          <div class="panel glass">
+            <h3>תור בקשות לאישור <span class="sub" id="qCount">3 ממתינות</span></h3>
+            <div id="queue"></div>
+          </div>
+          <div class="panel glass">
+            <h3>עריכת סטטוס · היום</h3>
+            <div id="editList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="doctor" hidden>
+        <div class="phone glass">
+          <div class="screen">
+            <div class="hello">שלום, ד״ר כץ 👋</div>
+            <div class="sub2">מתמחה · שנה ג׳ · צוות ב</div>
+            <div class="status-card">
+              <span class="ring"
+                ><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg
+              ></span>
+              <div>
+                <div style="font-weight: 600; font-size: 14px">הסטטוס שלך היום: נוכח</div>
+                <div style="font-size: 12.5px; color: var(--ink2)">משובץ · חדר ניתוח 4</div>
+              </div>
+            </div>
+            <div style="font-weight: 600; font-size: 14.5px; margin-bottom: 4px">הגשת בקשה חדשה</div>
+            <label class="fl">סוג הבקשה</label>
+            <select id="rType">
+              <option>חופש</option>
+              <option>מחלה</option>
+              <option>מילואים</option>
+              <option>כנס</option>
+              <option>השתלמות</option>
+              <option>חופשת בחינות</option>
+              <option>שלב א׳/ב׳</option>
+              <option>מחקר</option>
+              <option>כאב</option>
+              <option>חופשת לידה</option>
+            </select>
+            <div class="dates">
+              <div>
+                <label class="fl">מתאריך</label><input type="text" id="rFrom" value="22.6" inputmode="numeric" />
+              </div>
+              <div>
+                <label class="fl">עד תאריך</label><input type="text" id="rTo" value="22.6" inputmode="numeric" />
+              </div>
+            </div>
+            <label class="fl">הערה (לא חובה)</label>
+            <input type="text" id="rNote" placeholder="לדוגמה: אישור רופא מצורף" />
+            <div style="height: 16px"></div>
+            <button class="btn primary" onclick="submitReq()">
+              <svg
+                viewBox="0 0 24 24"
+                style="width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.4; fill: none"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+              שליחת בקשה
+            </button>
+            <div class="mine">
+              <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px">הבקשות שלי</div>
+              <div id="myReqs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div id="toast"></div>
+
+    <script>
+      const TODAY = "22.6";
+      const cuts = {
+        בסיס: [
+          ["מומחים", 40, 57],
+          ["מתמחים", 38, 53],
+        ],
+        "שנת התמחות": [
+          ["שנה א׳", 9, 12],
+          ["שנה ב׳", 8, 11],
+          ["שנה ג׳", 7, 10],
+          ["שנה ד׳", 6, 9],
+          ["שנה ה׳+", 8, 11],
+        ],
+        צוות: [
+          ["צוות א", 27, 37],
+          ["צוות ב", 26, 36],
+          ["צוות ג", 25, 37],
+        ],
+        שלב: [
+          ["לפני שלב א׳", 14, 19],
+          ["אחרי שלב א׳", 13, 18],
+          ["שלב ב׳", 11, 16],
+        ],
+        מיקום: [
+          ["טיפול נמרץ", 15, 21],
+          ["חדרי ניתוח", 30, 42],
+          ["מרפאת כאב", 9, 13],
+          ["מיילדות", 14, 20],
+          ["מחקר/אחר", 10, 14],
+        ],
+      };
+      let activeCut = "בסיס";
+      const state = {
+        present: 78,
+        total: 110,
+        reasons: [
+          ["חופש", 12],
+          ["מילואים", 6],
+          ["רוטציה", 5],
+          ["מחלה", 4],
+          ["כנס/השתלמות", 2],
+          ["חופשת לידה", 2],
+          ["שלב/בחינות", 1],
+        ],
+        requests: [
+          { id: 1, name: "ד״ר לוי", meta: "מתמחה · שנה ג׳", type: "מילואים", from: "24.6", to: "28.6" },
+          { id: 2, name: "ד״ר ביטון", meta: "מומחה · טיפול נמרץ", type: "חופש", from: "1.7", to: "5.7" },
+          { id: 3, name: "ד״ר אזולאי", meta: "מתמחה · שלב א׳", type: "כנס", from: "30.6", to: "2.7" },
+        ],
+        myReqs: [{ type: "חופש", from: "10.7", to: "17.7", status: "אושר" }],
+        absent: [
+          ["ד״ר לוי", "מתמחה · שנה ג׳", "מילואים", "28.6", "info"],
+          ["ד״ר כהן", "מומחה · טיפול נמרץ", "מחלה", "24.6", "danger"],
+          ["ד״ר מזרחי", "מתמחה · שלב א׳", "חופשת בחינות", "25.6", "warning"],
+          ["ד״ר פרידמן", "מומחה · חדרי ניתוח", "חופש", "2.7", "success"],
+          ["ד״ר אוחיון", "מתמחה · שנה ב׳", "רוטציה", "30.6", "violet"],
+          ["ד״ר נחום", "מומחה · מיילדות", "חופשת לידה", "1.9", "pink"],
+        ],
+        forecast: [
+          ["ב׳", 32],
+          ["ג׳", 28],
+          ["ד׳", 25],
+          ["ה׳", 30],
+          ["ו׳", 22],
+          ["ש׳", 12],
+          ["א׳", 10],
+        ],
+        editToday: [
+          ["ד״ר לוי", "מילואים"],
+          ["ד״ר כהן", "מחלה"],
+          ["ד״ר אבן", "נוכח"],
+          ["ד״ר שרון", "נוכח"],
+          ["ד״ר מזרחי", "חופשת בחינות"],
+          ["ד״ר טל", "נוכח"],
+        ],
+      };
+      let nextId = 4;
+      const toneFor = (t) =>
+        ({
+          מילואים: "info",
+          מחלה: "danger",
+          "חופשת בחינות": "warning",
+          "שלב א׳/ב׳": "warning",
+          חופש: "success",
+          רוטציה: "violet",
+          כנס: "pink",
+          השתלמות: "pink",
+          "חופשת לידה": "pink",
+          מחקר: "violet",
+          כאב: "violet",
+        })[t] || "info";
+      const bucketFor = (t) =>
+        ({
+          חופש: "חופש",
+          מילואים: "מילואים",
+          רוטציה: "רוטציה",
+          מחלה: "מחלה",
+          כנס: "כנס/השתלמות",
+          השתלמות: "כנס/השתלמות",
+          "חופשת לידה": "חופשת לידה",
+          "שלב א׳/ב׳": "שלב/בחינות",
+          "חופשת בחינות": "שלב/בחינות",
+          מחקר: "רוטציה",
+          כאב: "רוטציה",
+        })[t] || "חופש";
+
+      function go(v) {
+        document.querySelectorAll("#seg button").forEach((b) => b.classList.toggle("active", b.dataset.v === v));
+        ["manager", "secretary", "doctor"].forEach((s) => (document.getElementById(s).hidden = s !== v));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      document.getElementById("seg").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (b) go(b.dataset.v);
+      });
+
+      function absentTotal() {
+        return state.reasons.reduce((a, [, n]) => a + n, 0);
+      }
+      function renderKPIs() {
+        const abs = absentTotal();
+        document.getElementById("kPresent").textContent = state.present;
+        document.getElementById("kAbsent").textContent = abs;
+        document.getElementById("kPct").textContent = Math.round((state.present / state.total) * 100) + "%";
+        document.getElementById("kPend").textContent = state.requests.length;
+        const dot = document.getElementById("segDot");
+        dot.textContent = state.requests.length;
+        dot.style.display = state.requests.length ? "grid" : "none";
+        document.getElementById("absSub").textContent = abs + " רופאים";
+      }
+      function renderReasons() {
+        const max = Math.max(...state.reasons.map((r) => r[1]));
+        document.getElementById("reasons").innerHTML = state.reasons
+          .map(
+            ([l, n]) =>
+              `<div class="bar"><div class="top"><span>${l}</span><span class="v">${n}</span></div>
+     <div class="track"><div class="fill" style="width:${Math.round((n / max) * 100)}%"></div></div></div>`,
+          )
+          .join("");
+      }
+      function renderCut() {
+        document.getElementById("cutBars").innerHTML = cuts[activeCut]
+          .map(
+            ([l, p, t]) =>
+              `<div class="bar"><div class="top"><span>${l}</span><span class="v">${p} / ${t} נוכחים</span></div>
+     <div class="track"><div class="fill g" style="width:${Math.round((p / t) * 100)}%"></div></div></div>`,
+          )
+          .join("");
+        document.getElementById("cutChips").innerHTML = Object.keys(cuts)
+          .map(
+            (k) =>
+              `<span class="chip ${k === activeCut ? "on" : ""}" onclick="activeCut='${k}';renderCut()">${k}</span>`,
+          )
+          .join("");
+      }
+      function renderForecast() {
+        const max = Math.max(...state.forecast.map((f) => f[1]));
+        document.getElementById("forecast").innerHTML = state.forecast
+          .map(
+            ([d, n]) =>
+              `<div class="col"><span class="n">${n}</span><div class="stk" style="height:${Math.round((n / max) * 78)}px"></div><span class="d">${d}</span></div>`,
+          )
+          .join("");
+      }
+      function renderAbsTable() {
+        document.getElementById("absCount").textContent = state.absent.length + " מתוך " + absentTotal();
+        document.getElementById("absTable").innerHTML = state.absent
+          .map(
+            ([nm, mt, rs, un, tn]) =>
+              `<div class="arow"><span class="nm">${nm}</span><span class="meta">${mt}</span>
+     <span class="tag t-${tn}">${rs} · עד ${un}</span></div>`,
+          )
+          .join("");
+      }
+      function renderQueue() {
+        document.getElementById("qCount").textContent = state.requests.length
+          ? state.requests.length + " ממתינות"
+          : "הכל מאושר";
+        const q = document.getElementById("queue");
+        if (!state.requests.length) {
+          q.innerHTML = '<div class="empty">אין בקשות ממתינות 🎉</div>';
+          return;
+        }
+        q.innerHTML = state.requests
+          .map(
+            (r) =>
+              `<div class="req" id="req${r.id}">
+       <span class="av">${r.name.replace("ד״ר ", "")[0]}</span>
+       <div class="info"><div class="l1">${r.name} · ${r.type}</div><div class="l2">${r.meta} · ${r.from}–${r.to}</div></div>
+       <div class="act">
+         <button class="btn ok" onclick="approve(${r.id})"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>אשר</button>
+         <button class="btn no" onclick="reject(${r.id})">דחה</button>
+       </div></div>`,
+          )
+          .join("");
+      }
+      function renderEdit() {
+        const opts = [
+          "נוכח",
+          "חופש",
+          "מילואים",
+          "רוטציה",
+          "מחלה",
+          "כנס",
+          "השתלמות",
+          "חופשת בחינות",
+          "חופשת לידה",
+          "מחקר",
+          "כאב",
+        ];
+        document.getElementById("editList").innerHTML = state.editToday
+          .map(
+            ([nm, st], i) =>
+              `<div class="req"><span class="av">${nm.replace("ד״ר ", "")[0]}</span>
+     <div class="info"><div class="l1">${nm}</div></div>
+     <select style="width:auto;min-width:150px" onchange="state.editToday[${i}][1]=this.value;toast('עודכן: '+'${nm}')">
+       ${opts.map((o) => `<option ${o === st ? "selected" : ""}>${o}</option>`).join("")}</select></div>`,
+          )
+          .join("");
+      }
+      function renderMine() {
+        document.getElementById("myReqs").innerHTML = state.myReqs
+          .map((m) => {
+            const c = m.status === "אושר" ? "success" : m.status === "נדחה" ? "danger" : "warning";
+            return `<div class="row"><span>${m.type} · ${m.from}–${m.to}</span><span class="tag t-${c}">${m.status}</span></div>`;
+          })
+          .join("");
+      }
+      function renderAll() {
+        renderKPIs();
+        renderReasons();
+        renderCut();
+        renderForecast();
+        renderAbsTable();
+        renderQueue();
+        renderEdit();
+        renderMine();
+      }
+
+      function approve(id) {
+        const r = state.requests.find((x) => x.id === id);
+        if (!r) return;
+        const el = document.getElementById("req" + id);
+        if (el) {
+          el.style.transition = ".35s";
+          el.style.opacity = "0";
+          el.style.transform = "translateX(-30px)";
+        }
+        setTimeout(() => {
+          state.requests = state.requests.filter((x) => x.id !== id);
+          if (r.from === TODAY) {
+            state.present = Math.max(0, state.present - 1);
+            const b = bucketFor(r.type),
+              row = state.reasons.find((x) => x[0] === b);
+            if (row) row[1]++;
+            else state.reasons.push([b, 1]);
+            state.absent.unshift([r.name, r.meta, r.type, r.to, toneFor(r.type)]);
+          }
+          const mine = state.myReqs.find((m) => m.status === "ממתין" && m.type === r.type && m.from === r.from);
+          if (mine) mine.status = "אושר";
+          renderAll();
+          flashKPIs(r.from === TODAY);
+          toast("הבקשה אושרה · " + r.name);
+        }, 330);
+      }
+      function reject(id) {
+        const r = state.requests.find((x) => x.id === id);
+        if (!r) return;
+        state.requests = state.requests.filter((x) => x.id !== id);
+        const mine = state.myReqs.find((m) => m.status === "ממתין" && m.type === r.type);
+        if (mine) mine.status = "נדחה";
+        renderAll();
+        toast("הבקשה נדחתה · " + r.name);
+      }
+      function submitReq() {
+        const type = document.getElementById("rType").value,
+          from = document.getElementById("rFrom").value.trim(),
+          to = document.getElementById("rTo").value.trim();
+        state.requests.push({ id: nextId++, name: "ד״ר כץ", meta: "מתמחה · שנה ג׳ · צוות ב", type, from, to });
+        state.myReqs.unshift({ type, from, to, status: "ממתין" });
+        renderAll();
+        toast("הבקשה נשלחה · ממתינה לאישור");
+        const dot = document.getElementById("segDot");
+        dot.classList.add("pulse");
+        setTimeout(() => dot.classList.remove("pulse"), 900);
+      }
+      function flashKPIs(changed) {
+        if (!changed) return;
+        ["kPresent", "kAbsent"].forEach((id) => {
+          const e = document.getElementById(id);
+          e.classList.add("pulse");
+          setTimeout(() => e.classList.remove("pulse"), 900);
+        });
+      }
+      function toast(msg) {
+        const t = document.createElement("div");
+        t.className = "t";
+        t.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>' + msg;
+        document.getElementById("toast").appendChild(t);
+        requestAnimationFrame(() => t.classList.add("show"));
+        setTimeout(() => {
+          t.classList.remove("show");
+          setTimeout(() => t.remove(), 300);
+        }, 2300);
+      }
+      renderAll();
+    </script>
+  </body>
+</html>
